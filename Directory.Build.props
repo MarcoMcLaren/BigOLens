@@ -14,11 +14,16 @@
   <PropertyGroup>
     <Authors>BigOLens Contributors</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/bigolens/BigOLens</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/bigolens/BigOLens</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/MarcoMcLaren/BigOLens</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/MarcoMcLaren/BigOLens</RepositoryUrl>
     <PackageTags>big-o;complexity;performance;roslyn;analyzer;benchmark</PackageTags>
+    <PackageIcon>icon.png</PackageIcon>
     <AnalyzersVersion>0.1.0</AnalyzersVersion>
     <ToolsVersion>0.1.0</ToolsVersion>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)icon.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
 
 </Project>
