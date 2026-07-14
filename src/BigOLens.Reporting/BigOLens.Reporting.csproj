@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>BigOLens.Reporting</PackageId>
+    <Version>$(ToolsVersion)</Version>
+    <Description>Self-contained HTML report generation (Chart.js) for BigOLens.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="assets\chart.umd.min.js" LogicalName="BigOLens.Reporting.chart.umd.min.js" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BigOLens.Core\BigOLens.Core.csproj" />
+  </ItemGroup>
+
+</Project>

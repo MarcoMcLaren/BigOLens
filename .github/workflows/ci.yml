@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-test-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore BigOLens.sln
+
+      # Building the solution also dogfoods the analyzer: samples/SampleProject consumes
+      # BigOLens.Analyzers as a project-based analyzer reference, so BOL rules run on it.
+      - name: Build
+        run: dotnet build BigOLens.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test BigOLens.sln --configuration Release --no-build --verbosity normal
+
+      - name: Pack analyzer NuGet
+        run: dotnet pack src/BigOLens.Analyzers/BigOLens.Analyzers.csproj --configuration Release --no-build --output artifacts
+
+      - name: Pack testing library
+        run: dotnet pack src/BigOLens.Testing/BigOLens.Testing.csproj --configuration Release --no-build --output artifacts
+
+      - name: Pack CLI tool
+        run: dotnet pack src/BigOLens.Cli/BigOLens.Cli.csproj --configuration Release --output artifacts
+
+      # Dogfooding smoke test: run the empirical pipeline end-to-end on the sample project
+      # (quick subset — the linear benchmark keeps CI fast) and require exit code 0.
+      - name: BigOLens self-check
+        run: dotnet run --project src/BigOLens.Cli --configuration Release -- run --assembly samples/SampleProject/bin/Release/net10.0/SampleProject.dll --filter SumAll --output artifacts/ci-report.html
+
+      - name: Upload packages and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: artifacts/

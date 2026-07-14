@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <!-- The analyzer intentionally fires on parts of this project; keep them as warnings. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BigOLens.Testing\BigOLens.Testing.csproj" />
+    <!-- Dogfood the analyzer: consume it exactly the way a NuGet consumer would. -->
+    <ProjectReference Include="..\..\src\BigOLens.Analyzers\BigOLens.Analyzers.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

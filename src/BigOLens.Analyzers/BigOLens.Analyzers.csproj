@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IsRoslynComponent>true</IsRoslynComponent>
+
+    <!-- Packaging: this project produces the single BigOLens.Analyzers NuGet package,
+         bundling both the analyzer and the code-fix assemblies under analyzers/dotnet/cs. -->
+    <PackageId>BigOLens.Analyzers</PackageId>
+    <Version>$(AnalyzersVersion)</Version>
+    <Description>Roslyn analyzers that flag likely Big O complexity issues in C# code (nested loops, O(n) lookups in loops, string concatenation in loops, exponential recursion). Works in Visual Studio, Rider, and VS Code.</Description>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <NoPackageAnalysis>true</NoPackageAnalysis>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+  </ItemGroup>
+
+  <!-- Build-order only: the code-fix assembly must exist before this project packs.
+       No compile-time reference in either direction; shared constants are source-linked. -->
+  <ItemGroup>
+    <ProjectReference Include="..\BigOLens.Analyzers.CodeFixes\BigOLens.Analyzers.CodeFixes.csproj"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="$(OutputPath)\$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    <None Include="..\BigOLens.Analyzers.CodeFixes\bin\$(Configuration)\netstandard2.0\BigOLens.Analyzers.CodeFixes.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
+
+</Project>

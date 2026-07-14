@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>BigOLens.Cli</RootNamespace>
+
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>bigolens</ToolCommandName>
+    <PackageId>bigolens</PackageId>
+    <Version>$(ToolsVersion)</Version>
+    <Description>CLI for empirical Big O complexity analysis: runs [ComplexityBenchmark] methods at increasing input sizes, fits time and memory against complexity curves, and emits console + HTML reports.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="2.0.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BigOLens.Core\BigOLens.Core.csproj" />
+    <ProjectReference Include="..\BigOLens.Reporting\BigOLens.Reporting.csproj" />
+  </ItemGroup>
+
+</Project>
