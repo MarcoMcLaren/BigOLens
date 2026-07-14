@@ -1,4 +1,10 @@
-# BigOLens 🔍
+<p align="center">
+  <img src="icon.png" alt="BigOLens logo" width="180">
+</p>
+
+<h1 align="center">BigOLens</h1>
+
+<p align="center"><strong>Test. Analyze. Scale.</strong></p>
 
 **Automated Big O complexity analysis for .NET** — catch accidental O(n²) before your users do.
 
