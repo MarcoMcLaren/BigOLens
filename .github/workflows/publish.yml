@@ -1,0 +1,57 @@
+name: Publish to NuGet
+
+on:
+  push:
+    tags:
+      - 'v*'   # e.g. v0.1.0 — publishing is a deliberate, tagged action, never automatic
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release   # secret scoping + optional required-reviewer approval gate
+    permissions:
+      id-token: write       # required for NuGet OIDC trusted publishing
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Validate tag matches a project version
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          ANALYZERS_VERSION=$(sed -n 's:.*<AnalyzersVersion>\(.*\)</AnalyzersVersion>.*:\1:p' Directory.Build.props)
+          TOOLS_VERSION=$(sed -n 's:.*<ToolsVersion>\(.*\)</ToolsVersion>.*:\1:p' Directory.Build.props)
+          echo "Tag: $TAG_VERSION | AnalyzersVersion: $ANALYZERS_VERSION | ToolsVersion: $TOOLS_VERSION"
+          if [ "$TAG_VERSION" != "$ANALYZERS_VERSION" ] && [ "$TAG_VERSION" != "$TOOLS_VERSION" ]; then
+            echo "::error::Tag v$TAG_VERSION matches neither AnalyzersVersion ($ANALYZERS_VERSION) nor ToolsVersion ($TOOLS_VERSION) in Directory.Build.props"
+            exit 1
+          fi
+
+      - name: Restore
+        run: dotnet restore BigOLens.sln
+
+      - name: Build
+        run: dotnet build BigOLens.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test BigOLens.sln --configuration Release --no-build
+
+      - name: Pack
+        run: |
+          dotnet pack src/BigOLens.Analyzers/BigOLens.Analyzers.csproj -c Release --no-build -o ./artifacts
+          dotnet pack src/BigOLens.Testing/BigOLens.Testing.csproj -c Release --no-build -o ./artifacts
+          dotnet pack src/BigOLens.Cli/BigOLens.Cli.csproj -c Release -o ./artifacts
+
+      - name: NuGet login (OIDC)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}   # nuget.org profile name, NOT email
+
+      - name: Push to NuGet
+        run: dotnet nuget push ./artifacts/*.nupkg --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
